@@ -111,9 +111,13 @@ export default function Home() {
     [chocolate, weather, settings, today],
   );
   const asapRows = rows.filter((r) => r.shipment.asap);
-  const datedRows = rows
-    .filter((r) => !r.shipment.asap)
-    .sort((a, b) => a.shipment.arrival.localeCompare(b.shipment.arrival) || a.shipment.order.localeCompare(b.shipment.order));
+  const datedRows = rows.filter((r) => !r.shipment.asap);
+  // One list, by order number, then recipient within the order.
+  const sorted = [...rows].sort(
+    (a, b) =>
+      a.shipment.order.localeCompare(b.shipment.order, undefined, { numeric: true }) ||
+      a.shipment.recipientIndex - b.shipment.recipientIndex,
+  );
   const keep = (r: Evaluated) => filter === "all" || (filter === "watch" ? r.level > 0 : r.level === 2);
   const nWatch = rows.filter((r) => r.level === 1).length;
   const nHold = rows.filter((r) => r.level === 2).length;
@@ -180,10 +184,7 @@ export default function Home() {
     );
   }
 
-  const groups = [
-    { title: "ASAP", note: "ship as soon as possible, so today and the next 4 days", rows: asapRows.filter(keep) },
-    { title: "Requested arrival date", note: "the 5 days up to the date the customer asked for", rows: datedRows.filter(keep) },
-  ].filter((g) => g.rows.length);
+  const shown = sorted.filter(keep);
 
   return (
     <main className="wrap">
@@ -191,7 +192,7 @@ export default function Home() {
         <div>
           <h1>Chocolate order weather</h1>
           <p className="sub">
-            Today&apos;s weather and the 5 days up to each requested arrival date, at the ship-to address.{" "}
+            Today&apos;s weather at each ship-to address, plus the 5 days up to the requested arrival date (today and the next 4 days for ASAP orders).{" "}
             {loading ? "Updating…" : updatedAt ? `Updated ${updatedAt.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}.` : ""}
           </p>
         </div>
@@ -205,7 +206,7 @@ export default function Home() {
           <button type="button" className="btn" onClick={refresh} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh weather"}
           </button>
-          <button type="button" className="btn" onClick={() => downloadXlsx([...asapRows, ...datedRows], settings)}>
+          <button type="button" className="btn" onClick={() => downloadXlsx(sorted, settings)}>
             Download .xlsx
           </button>
         </div>
@@ -301,27 +302,18 @@ export default function Home() {
               <th style={{ width: 84 }}>Status</th>
             </tr>
           </thead>
-          {groups.length === 0 && (
-            <tbody>
+          <tbody>
+            {shown.length === 0 && (
               <tr>
                 <td colSpan={11} className="first dim">
                   Nothing matches this filter.
                 </td>
               </tr>
-            </tbody>
-          )}
-          {groups.map((g) => (
-            <tbody key={g.title}>
-              <tr className="group">
-                <td colSpan={11}>
-                  {g.title} <span>· {g.note}</span>
-                </td>
-              </tr>
-              {g.rows.map((r) => (
-                <Row key={r.shipment.id} r={r} onOpen={() => setOpenId(r.shipment.id)} />
-              ))}
-            </tbody>
-          ))}
+            )}
+            {shown.map((r) => (
+              <Row key={r.shipment.id} r={r} onOpen={() => setOpenId(r.shipment.id)} />
+            ))}
+          </tbody>
         </table>
       </div>
 
