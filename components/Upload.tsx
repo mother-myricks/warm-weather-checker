@@ -3,9 +3,12 @@
 import { useRef, useState } from "react";
 import { readProductListXlsx } from "@/lib/export";
 import type { ProductList } from "@/lib/orders";
+import type { Settings } from "@/lib/status";
+import { ZipCheck } from "./ZipCheck";
 
 type Props = {
   products: ProductList;
+  settings: Settings;
   productSource: string;
   currentFile: string | null;
   onOrders: (text: string, fileName: string) => string | null;
@@ -13,7 +16,7 @@ type Props = {
   onCancel?: () => void;
 };
 
-export function Upload({ products, productSource, currentFile, onOrders, onProducts, onCancel }: Props) {
+export function Upload({ products, settings, productSource, currentFile, onOrders, onProducts, onCancel }: Props) {
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const productInput = useRef<HTMLInputElement>(null);
@@ -105,6 +108,8 @@ export function Upload({ products, productSource, currentFile, onOrders, onProdu
           {error}
         </p>
       )}
+
+      <ZipCheck settings={settings} />
     </div>
   );
 }

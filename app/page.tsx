@@ -9,6 +9,7 @@ import { downloadXlsx } from "@/lib/export";
 import { Upload } from "@/components/Upload";
 import { OrderDialog } from "@/components/OrderDialog";
 import { WeatherIcon } from "@/components/WeatherIcon";
+import { ZipCheck } from "@/components/ZipCheck";
 
 const KEY = {
   shipments: "cw.shipments",
@@ -175,6 +176,7 @@ export default function Home() {
     return (
       <Upload
         products={products}
+        settings={settings}
         productSource={productSource}
         currentFile={rawShipments.length ? fileName : null}
         onOrders={onOrders}
@@ -242,6 +244,8 @@ export default function Home() {
           <div className="v">{nHold}</div>
         </div>
       </div>
+
+      <ZipCheck settings={settings} />
 
       <div className="bar">
         <div className="chips" role="group" aria-label="Filter orders">
